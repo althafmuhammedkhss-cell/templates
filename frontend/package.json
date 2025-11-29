@@ -1,5 +1,5 @@
 {
-  "name": "django-react-login-template",
+  "name": "healthcare-platform",
   "version": "1.0.0",
   "private": true,
   "dependencies": {
@@ -9,8 +9,20 @@
     "axios": "^1.4.0"
   },
   "scripts": {
-    "start": "react-scripts start",
+    "start": "PORT=5000 HOST=0.0.0.0 react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
   }
 }
