@@ -70,7 +70,13 @@ function DoctorDashboard({ user, onLogout }) {
     setAddingPatient(true);
     
     try {
-      await axios.post(`${API_BASE_URL}/api/auth/patients/`, newPatient);
+      const token = localStorage.getItem('access_token');
+      await axios.post(`${API_BASE_URL}/api/auth/patients/`, newPatient, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
       setShowAddPatient(false);
       setNewPatient({
         username: '',
@@ -81,7 +87,9 @@ function DoctorDashboard({ user, onLogout }) {
         medical_conditions: ''
       });
       fetchData();
+      setActiveTab('patients');
     } catch (err) {
+      console.error('Add patient error:', err);
       setError(err.response?.data?.detail || 'Failed to add patient');
     } finally {
       setAddingPatient(false);
