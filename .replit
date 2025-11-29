@@ -5,7 +5,7 @@ integrations = ["python_openai:1.0.0"]
 
 [nix]
 channel = "stable-25_05"
-packages = ["libmysqlclient", "python-launcher"]
+packages = ["cargo", "libiconv", "libmysqlclient", "libxcrypt", "openssl", "pkg-config", "python-launcher", "rustc"]
 
 [workflows]
 runButton = "Project"

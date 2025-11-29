@@ -1,5 +1,7 @@
 from pathlib import Path
 import os
+import pymysql
+pymysql.install_as_MySQLdb()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -56,11 +58,11 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'railway',
-        'USER': 'root',
-        'PASSWORD': 'FlngfcRTzzQNrgFEQOtBRWGdbgadFaGC',
-        'HOST': 'shuttle.proxy.rlwy.net',
-        'PORT': '49987',
+        'NAME': os.environ.get('MYSQL_DATABASE', 'railway'),
+        'USER': os.environ.get('MYSQL_USER', 'root'),
+        'PASSWORD': os.environ.get('MYSQL_PASSWORD', ''),
+        'HOST': os.environ.get('MYSQL_HOST', 'shuttle.proxy.rlwy.net'),
+        'PORT': os.environ.get('MYSQL_PORT', '49987'),
     }
 }
 
