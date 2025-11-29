@@ -1,18 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 
-const getApiBaseUrl = () => {
-  if (window.location.hostname === 'localhost') {
-    return 'http://localhost:8000';
-  }
-  const hostname = window.location.hostname;
-  if (hostname.includes('.replit.dev') || hostname.includes('.repl.co')) {
-    return `https://${hostname.replace(/-00-|-5000-/, '-8000-')}`;
-  }
-  return '';
-};
-
-const API_BASE_URL = getApiBaseUrl();
+const API_BASE_URL = '';
 
 function PatientDashboard({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState('dashboard');
