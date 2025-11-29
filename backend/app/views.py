@@ -197,8 +197,18 @@ def alerts_view(request):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def resolve_alert_view(request, alert_id):
+    user = request.user
+    profile, _ = UserProfile.objects.get_or_create(user=user)
+    
     try:
         alert = Alert.objects.get(id=alert_id)
+        
+        is_owner = alert.patient == user
+        is_doctor = profile.role == 'doctor'
+        
+        if not (is_owner or is_doctor):
+            return Response({'detail': 'Not authorized to resolve this alert'}, status=status.HTTP_403_FORBIDDEN)
+        
         alert.is_resolved = True
         alert.save()
         return Response({'status': 'resolved'})
