@@ -68,3 +68,11 @@ externalPort = 3000
 deploymentTarget = "autoscale"
 run = ["bash", "-c", "cd backend && gunicorn --bind 0.0.0.0:5000 --reuse-port backend.wsgi:application"]
 build = ["bash", "-c", "cd frontend && npm run build"]
+
+[userenv]
+
+[userenv.shared]
+MYSQL_HOST = "shuttle.proxy.rlwy.net"
+MYSQL_PORT = "49987"
+MYSQL_DATABASE = "railway"
+MYSQL_USER = "root"
