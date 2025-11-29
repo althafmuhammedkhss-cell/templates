@@ -10,6 +10,17 @@ function DoctorDashboard({ user, onLogout }) {
   const [stats, setStats] = useState(null);
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [patientVitals, setPatientVitals] = useState([]);
+  const [showAddPatient, setShowAddPatient] = useState(false);
+  const [newPatient, setNewPatient] = useState({
+    username: '',
+    email: '',
+    first_name: '',
+    last_name: '',
+    phone: '',
+    medical_conditions: ''
+  });
+  const [addingPatient, setAddingPatient] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
@@ -50,6 +61,30 @@ function DoctorDashboard({ user, onLogout }) {
       setAlerts(prev => prev.filter(a => a.id !== alertId));
     } catch (err) {
       console.error('Failed to resolve alert:', err);
+    }
+  };
+
+  const handleAddPatient = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setAddingPatient(true);
+    
+    try {
+      await axios.post(`${API_BASE_URL}/api/auth/patients/`, newPatient);
+      setShowAddPatient(false);
+      setNewPatient({
+        username: '',
+        email: '',
+        first_name: '',
+        last_name: '',
+        phone: '',
+        medical_conditions: ''
+      });
+      fetchData();
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Failed to add patient');
+    } finally {
+      setAddingPatient(false);
     }
   };
 
@@ -102,6 +137,12 @@ function DoctorDashboard({ user, onLogout }) {
           >
             Alerts {alerts.length > 0 && `(${alerts.length})`}
           </button>
+          <button 
+            className={`tab ${activeTab === 'addPatient' ? 'active' : ''}`}
+            onClick={() => setActiveTab('addPatient')}
+          >
+            Add Patient
+          </button>
         </div>
 
         {activeTab === 'patients' && (
@@ -109,6 +150,12 @@ function DoctorDashboard({ user, onLogout }) {
             <div className="card">
               <div className="card-header">
                 <h3 className="card-title">All Patients</h3>
+                <button 
+                  className="btn btn-primary btn-small"
+                  onClick={() => setActiveTab('addPatient')}
+                >
+                  + Add Patient
+                </button>
               </div>
               <div className="card-body">
                 {patients.length > 0 ? (
@@ -131,10 +178,10 @@ function DoctorDashboard({ user, onLogout }) {
                         </div>
                         {patient.latest_vital ? (
                           <div className="patient-vitals">
-                            <span>❤️ {patient.latest_vital.heart_rate} BPM</span>
-                            <span>🩸 {patient.latest_vital.blood_pressure}</span>
-                            <span>💨 {patient.latest_vital.spo2}%</span>
-                            <span>🌡️ {patient.latest_vital.temperature}°C</span>
+                            <span>HR: {patient.latest_vital.heart_rate} BPM</span>
+                            <span>BP: {patient.latest_vital.blood_pressure}</span>
+                            <span>O2: {patient.latest_vital.spo2}%</span>
+                            <span>Temp: {patient.latest_vital.temperature}C</span>
                           </div>
                         ) : (
                           <div className="patient-vitals">
@@ -151,7 +198,7 @@ function DoctorDashboard({ user, onLogout }) {
                   </div>
                 ) : (
                   <div className="empty-state">
-                    <p>No patients found.</p>
+                    <p>No patients found. Add your first patient!</p>
                   </div>
                 )}
               </div>
@@ -185,10 +232,10 @@ function DoctorDashboard({ user, onLogout }) {
                             </span>
                           </div>
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
-                            <span>❤️ {vital.heart_rate} BPM</span>
-                            <span>🩸 {vital.blood_pressure_systolic}/{vital.blood_pressure_diastolic}</span>
-                            <span>💨 {vital.spo2}%</span>
-                            <span>🌡️ {vital.temperature}°C</span>
+                            <span>HR: {vital.heart_rate} BPM</span>
+                            <span>BP: {vital.blood_pressure_systolic}/{vital.blood_pressure_diastolic}</span>
+                            <span>O2: {vital.spo2}%</span>
+                            <span>Temp: {vital.temperature}C</span>
                           </div>
                         </div>
                       ))}
@@ -204,6 +251,111 @@ function DoctorDashboard({ user, onLogout }) {
                   </div>
                 )}
               </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'addPatient' && (
+          <div className="card" style={{ maxWidth: '600px' }}>
+            <div className="card-header">
+              <h3 className="card-title">Add New Patient</h3>
+            </div>
+            <div className="card-body">
+              <form onSubmit={handleAddPatient}>
+                {error && <div className="error-message" style={{ marginBottom: '16px' }}>{error}</div>}
+                
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+                  <div className="form-group">
+                    <label className="form-label">Username *</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={newPatient.username}
+                      onChange={(e) => setNewPatient({...newPatient, username: e.target.value})}
+                      placeholder="Enter username"
+                      required
+                    />
+                  </div>
+                  
+                  <div className="form-group">
+                    <label className="form-label">Email *</label>
+                    <input
+                      type="email"
+                      className="form-input"
+                      value={newPatient.email}
+                      onChange={(e) => setNewPatient({...newPatient, email: e.target.value})}
+                      placeholder="Enter email"
+                      required
+                    />
+                  </div>
+                  
+                  <div className="form-group">
+                    <label className="form-label">First Name</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={newPatient.first_name}
+                      onChange={(e) => setNewPatient({...newPatient, first_name: e.target.value})}
+                      placeholder="Enter first name"
+                    />
+                  </div>
+                  
+                  <div className="form-group">
+                    <label className="form-label">Last Name</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={newPatient.last_name}
+                      onChange={(e) => setNewPatient({...newPatient, last_name: e.target.value})}
+                      placeholder="Enter last name"
+                    />
+                  </div>
+                  
+                  <div className="form-group">
+                    <label className="form-label">Phone</label>
+                    <input
+                      type="tel"
+                      className="form-input"
+                      value={newPatient.phone}
+                      onChange={(e) => setNewPatient({...newPatient, phone: e.target.value})}
+                      placeholder="Enter phone number"
+                    />
+                  </div>
+                </div>
+                
+                <div className="form-group" style={{ marginTop: '16px' }}>
+                  <label className="form-label">Medical Conditions</label>
+                  <textarea
+                    className="form-input"
+                    value={newPatient.medical_conditions}
+                    onChange={(e) => setNewPatient({...newPatient, medical_conditions: e.target.value})}
+                    placeholder="Enter any medical conditions or notes"
+                    rows={3}
+                    style={{ resize: 'vertical' }}
+                  />
+                </div>
+                
+                <div style={{ marginTop: '24px', display: 'flex', gap: '12px' }}>
+                  <button 
+                    type="submit" 
+                    className="btn btn-primary"
+                    disabled={addingPatient}
+                  >
+                    {addingPatient ? 'Adding...' : 'Add Patient'}
+                  </button>
+                  <button 
+                    type="button" 
+                    className="btn btn-secondary"
+                    onClick={() => setActiveTab('patients')}
+                  >
+                    Cancel
+                  </button>
+                </div>
+                
+                <p style={{ marginTop: '16px', fontSize: '12px', color: '#94A3B8' }}>
+                  * Default password for new patients is: patient123
+                </p>
+              </form>
             </div>
           </div>
         )}

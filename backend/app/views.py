@@ -216,14 +216,52 @@ def resolve_alert_view(request, alert_id):
         return Response({'detail': 'Alert not found'}, status=status.HTTP_404_NOT_FOUND)
 
 
-@api_view(['GET'])
+@api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
 def patients_view(request):
     user = request.user
     profile, _ = UserProfile.objects.get_or_create(user=user)
     
     if profile.role != 'doctor':
-        return Response({'detail': 'Only doctors can view patients'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Only doctors can access patients'}, status=status.HTTP_403_FORBIDDEN)
+    
+    if request.method == 'POST':
+        username = request.data.get('username')
+        email = request.data.get('email')
+        password = request.data.get('password', 'patient123')
+        first_name = request.data.get('first_name', '')
+        last_name = request.data.get('last_name', '')
+        phone = request.data.get('phone', '')
+        medical_conditions = request.data.get('medical_conditions', '')
+        
+        if not username or not email:
+            return Response({'detail': 'Username and email are required'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        if User.objects.filter(username=username).exists():
+            return Response({'detail': 'Username already exists'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        new_patient = User.objects.create_user(
+            username=username,
+            email=email,
+            password=password,
+            first_name=first_name,
+            last_name=last_name
+        )
+        UserProfile.objects.create(
+            user=new_patient,
+            role='patient',
+            phone=phone,
+            medical_conditions=medical_conditions,
+            assigned_doctor=user
+        )
+        
+        return Response({
+            'id': new_patient.id,
+            'username': new_patient.username,
+            'email': new_patient.email,
+            'first_name': new_patient.first_name,
+            'last_name': new_patient.last_name,
+        }, status=status.HTTP_201_CREATED)
     
     patients = User.objects.filter(profile__role='patient')
     
