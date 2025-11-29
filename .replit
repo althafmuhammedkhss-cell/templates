@@ -58,6 +58,7 @@ exposeLocalhost = true
 localPort = 35211
 externalPort = 3000
 
-[[ports]]
-localPort = 36309
-externalPort = 80
+[deployment]
+deploymentTarget = "autoscale"
+run = ["bash", "-c", "cd backend && gunicorn --bind 0.0.0.0:5000 --reuse-port backend.wsgi:application"]
+build = ["bash", "-c", "cd frontend && npm run build"]

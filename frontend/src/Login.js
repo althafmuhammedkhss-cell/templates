@@ -1,9 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const API_BASE_URL = window.location.hostname === 'localhost' 
-  ? 'http://localhost:8000' 
-  : `https://${window.location.hostname.replace('-00-', '-8000-')}`;
+const getApiBaseUrl = () => {
+  if (window.location.hostname === 'localhost') {
+    return 'http://localhost:8000';
+  }
+  const hostname = window.location.hostname;
+  if (hostname.includes('.replit.dev') || hostname.includes('.repl.co')) {
+    return `https://${hostname.replace(/-00-|-5000-/, '-8000-')}`;
+  }
+  return '';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 const styles = {
   container: {
